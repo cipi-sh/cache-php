@@ -87,7 +87,7 @@ Route::get('/blog/{post:slug}', [PostController::class, 'show'])
 Route::get('/account', AccountController::class)->middleware('cipi.nocache');
 ```
 
-A successful `GET` of a visitor without cookies answers `Cache-Control: public, max-age=3600` and sets no cookie, so nginx can keep it. A visitor with a session — signed in, a cart — is never served from the cache: nginx sees the cookie and passes the request to PHP.
+A successful `GET` of a visitor without cookies answers `Cache-Control: public, max-age=3600` and sets no cookie, so nginx can keep it. It works inside the `web` group: the session and CSRF cookies those middleware add after the route's are taken out too, by a middleware the service provider puts first. A visitor with a session — signed in, a cart — is never served from the cache: nginx sees the cookie and passes the request to PHP.
 
 > Only on pages that are the same for everyone, with no form that carries a CSRF token: a cached token is someone else's.
 

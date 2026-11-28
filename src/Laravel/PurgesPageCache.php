@@ -30,16 +30,22 @@ trait PurgesPageCache
 
     public static function bootPurgesPageCache(): void
     {
-        $purge = function ($model): void {
-            app(CipiCache::class)->cache()->purge($model->cachedPages());
+        // A page that is not one is reported, never thrown: the model is saved
+        // by then, and a save must not fail over its cache.
+        $purge = static function (array $pages): void {
+            try {
+                app(CipiCache::class)->cache()->purge($pages);
+            } catch (\Throwable $e) {
+                report($e);
+            }
         };
-        static::saved($purge);
-        static::deleted($purge);
+        static::saved(fn ($model) => $purge($model->cachedPages()));
+        static::deleted(fn ($model) => $purge($model->cachedPages()));
         // Where it was before a change of slug: the old page goes too.
-        static::updating(function ($model): void {
+        static::updating(function ($model) use ($purge): void {
             $old = clone $model;
             $old->setRawAttributes($model->getRawOriginal());
-            app(CipiCache::class)->cache()->purge($old->cachedPages());
+            $purge($old->cachedPages());
         });
     }
 }

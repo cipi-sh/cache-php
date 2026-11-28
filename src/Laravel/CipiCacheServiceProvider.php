@@ -44,6 +44,13 @@ final class CipiCacheServiceProvider extends ServiceProvider
         $router->aliasMiddleware('cipi.cache', Middleware\CacheResponse::class);
         $router->aliasMiddleware('cipi.nocache', Middleware\NeverCache::class);
 
+        // cipi.cache marks a route; this makes its response cacheable once the
+        // web group's middleware have added their cookies (they wrap the route's).
+        $kernel = $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
+        if (method_exists($kernel, 'prependMiddleware')) {
+            $kernel->prependMiddleware(Middleware\FinalizeCacheResponse::class);
+        }
+
         if ($this->app->runningInConsole()) {
             $this->commands([Commands\PurgeCommand::class, Commands\CheckCommand::class]);
         }
