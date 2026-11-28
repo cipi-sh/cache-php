@@ -46,7 +46,7 @@ final class ModelTraitTest extends TestCase
 
         $this->assertContains('/blog/hello/', $this->fake->pages());
         $this->assertContains('/blog/hello-world/', $this->fake->pages());
-        $this->assertContains('/blog/*', $this->fake->pages());
+        $this->assertContains('/', $this->fake->pages());
     }
 
     #[Test]
@@ -70,7 +70,7 @@ class CipiPost extends Model
 
     public function cachedPages(): array
     {
-        return ["/blog/{$this->slug}/", '/blog/*'];
+        return ["/blog/{$this->slug}/", '/'];
     }
 }
 
