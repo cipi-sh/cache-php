@@ -1,0 +1,36 @@
+{
+    "name": "cipi/cache",
+    "description": "Purge pages of Cipi's nginx page cache from any PHP app — by path, prefix, URL or Laravel route.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://cipi.sh/docs/page-cache#php",
+    "keywords": ["cipi", "nginx", "cache", "purge", "fastcgi_cache", "laravel"],
+    "require": {
+        "php": "^8.1"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cipi\\Cache\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Cipi\\Cache\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Cipi\\Cache\\Laravel\\CipiCacheServiceProvider"],
+            "aliases": {
+                "CipiCache": "Cipi\\Cache\\Laravel\\Facades\\CipiCache"
+            }
+        }
+    },
+    "suggest": {
+        "illuminate/support": "For the Laravel integration: facade, middleware, model trait, artisan commands"
+    },
+    "minimum-stability": "stable"
+}
