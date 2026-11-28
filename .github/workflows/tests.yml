@@ -38,6 +38,10 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
       - name: Install Laravel (Testbench)
-        run: composer require --dev "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-progress --prefer-dist
+        # Test-only dependencies: composer's advisory block would refuse every
+        # Laravel release of a line that has one open advisory.
+        run: |
+          composer config audit.block-insecure false
+          composer require --dev "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-progress --prefer-dist
       - name: Laravel tests
         run: vendor/bin/phpunit tests/Laravel
