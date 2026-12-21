@@ -1,8 +1,19 @@
+# The checks of every pull request, and of main after each merge.
+#
+# The job "ci" is the required check of main: it passes only when every other
+# job of this workflow passed, so the branch protection names one job and a
+# new job here is required as soon as it is added to its "needs".
 name: tests
 
 on:
+  # Pushes to other branches are checked by their pull request: running on
+  # both would report every check twice.
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -45,3 +56,30 @@ jobs:
           composer require --dev "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-progress --prefer-dist
       - name: Laravel tests
         run: vendor/bin/phpunit tests/Laravel
+
+  changelog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The release workflow tags what CHANGELOG.md says: its format is
+      # checked here, before the merge, not when the tag is due.
+      - name: CHANGELOG.md is in order
+        run: python3 .github/scripts/changelog.py check
+
+  ci:
+    if: always()
+    needs: [test, laravel, changelog]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: ${RESULTS}"
+          for r in $RESULTS; do
+            [ "$r" = success ] || { echo "::error::a job ended with: $r"; exit 1; }
+          done
