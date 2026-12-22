@@ -23,7 +23,7 @@ jobs:
         # composer.json: "php": "^8.1", so every PHP from 8.1 to the newest.
         php: ['8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -50,7 +50,7 @@ jobs:
           - { php: '8.6', testbench: '^11.0', label: 'Laravel 13' }
     name: ${{ matrix.label }} · PHP ${{ matrix.php }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
